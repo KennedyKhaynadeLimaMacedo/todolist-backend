@@ -10,6 +10,11 @@ aceita tanto `usuarioId` quanto `usuario_id` na entrada.
 
 from app.schemas.analytics import AnalyticsOut, ConcluidasNoDia
 from app.schemas.base import DataHoraUTC, EsquemaDeEntrada, EsquemaDeSaida
+from app.schemas.senha import (
+    EsqueciSenhaIn,
+    MensagemOut,
+    RedefinirSenhaIn,
+)
 from app.schemas.tarefa import ResumoOut, TarefaCreate, TarefaOut, TarefaUpdate
 from app.schemas.usuario import SessaoOut, UsuarioCreate, UsuarioLogin, UsuarioOut
 
@@ -19,6 +24,9 @@ __all__ = [
     "DataHoraUTC",
     "EsquemaDeEntrada",
     "EsquemaDeSaida",
+    "EsqueciSenhaIn",
+    "MensagemOut",
+    "RedefinirSenhaIn",
     "ResumoOut",
     "SessaoOut",
     "TarefaCreate",

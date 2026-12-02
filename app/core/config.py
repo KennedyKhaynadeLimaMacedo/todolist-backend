@@ -28,6 +28,11 @@ class Configuracao:
         "http://127.0.0.1:5173",
     )
 
+    resend_api_key: str = ""
+    email_remetente: str = "ToDo List <onboarding@resend.dev>"
+    frontend_url: str = "http://localhost:5173"
+    redefinicao_expira_minutos: int = 30
+
     @classmethod
     def do_ambiente(cls) -> Configuracao:
         """Monta a configuração a partir das variáveis de ambiente."""
@@ -48,6 +53,18 @@ class Configuracao:
                 os.getenv("JWT_EXPIRA_MINUTOS", "120")
             ),
             cors_origins=origens_cors,
+            resend_api_key=os.getenv("RESEND_API_KEY", "").strip(),
+            email_remetente=os.getenv(
+                "EMAIL_REMETENTE",
+                "ToDo List <onboarding@resend.dev>",
+            ).strip(),
+            frontend_url=os.getenv(
+                "FRONTEND_URL",
+                "http://localhost:5173",
+            ).strip().rstrip("/"),
+            redefinicao_expira_minutos=int(
+                os.getenv("REDEFINICAO_EXPIRA_MINUTOS", "30")
+            ),
         )
 
     @property
