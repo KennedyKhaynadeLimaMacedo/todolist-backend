@@ -1,10 +1,12 @@
+
 """Testes dos endpoints HTTP."""
 
 
 def test_rota_raiz(cliente):
     resposta = cliente.get("/")
     assert resposta.status_code == 200
-    assert resposta.json()["mensagem"] == "todo-list online"
+    assert resposta.json()["mensagem"] == "Todo List API no ar"
+    assert resposta.json()["documentacao"] == "/docs"
 
 
 def test_cadastrar_usuario(cliente):

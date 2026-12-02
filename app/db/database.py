@@ -1,3 +1,4 @@
+
 """Configuração da conexão e das sessões do banco de dados."""
 
 from collections.abc import Generator
@@ -26,7 +27,10 @@ def _opcoes_do_engine(url: str) -> dict:
 
         return opcoes
 
-    return {"pool_pre_ping": True}
+    return {
+        "pool_pre_ping": True,
+        "connect_args": {"sslmode": "require"},
+    }
 
 
 _url = obter_configuracao().url_banco
