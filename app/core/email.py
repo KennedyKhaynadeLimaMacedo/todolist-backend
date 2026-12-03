@@ -1,5 +1,10 @@
 
-"""Envio de e-mail: o contrato e as implementações."""
+"""Envio de e-mail: o contrato e as implementações.
+
+Mesma ideia do HashDeSenha: o resto da aplicação depende do contrato
+EnviadorDeEmail. Quem envia de verdade é o Resend; sem chave configurada,
+o e-mail aparece no terminal.
+"""
 
 from __future__ import annotations
 
@@ -7,9 +12,29 @@ from abc import ABC, abstractmethod
 import ssl
 
 import httpx
-import truststore
 
 from app.core.exceptions import FalhaNoEnvioDeEmail
+
+
+def criar_contexto_ssl() -> ssl.SSLContext:
+    """Carrega os certificados raiz confiáveis do Windows."""
+    contexto = ssl.create_default_context()
+
+    if hasattr(ssl, "enum_certificates"):
+        certificados = ssl.enum_certificates("ROOT")
+
+        certificados_pem = [
+            ssl.DER_cert_to_PEM_cert(certificado)
+            for certificado, encoding, _trust in certificados
+            if encoding == "x509_asn"
+        ]
+
+        if certificados_pem:
+            contexto.load_verify_locations(
+                cadata="".join(certificados_pem)
+            )
+
+    return contexto
 
 
 class EnviadorDeEmail(ABC):
@@ -36,6 +61,10 @@ class EnviadorResend(EnviadorDeEmail):
         self._transporte = transporte
 
     def enviar(self, para: str, assunto: str, html: str) -> None:
+        if not self._chave:
+            print("[Resend] ERRO: RESEND_API_KEY não configurada.")
+            raise FalhaNoEnvioDeEmail()
+
         corpo = {
             "from": self._remetente,
             "to": [para],
@@ -43,21 +72,21 @@ class EnviadorResend(EnviadorDeEmail):
             "html": html,
         }
 
-        contexto_ssl = truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-
         try:
             with httpx.Client(
-                timeout=10,
+                timeout=20,
                 transport=self._transporte,
-                verify=contexto_ssl,
+                verify=criar_contexto_ssl(),
             ) as cliente:
                 resposta = cliente.post(
                     self.URL,
                     headers={
-                        "Authorization": f"Bearer {self._chave}"
+                        "Authorization": f"Bearer {self._chave}",
+                        "Content-Type": "application/json",
                     },
                     json=corpo,
                 )
+
         except httpx.HTTPError as erro:
             print(
                 f"[Resend] Erro de conexão: "
@@ -67,10 +96,12 @@ class EnviadorResend(EnviadorDeEmail):
 
         if resposta.is_error:
             print(
-                f"[Resend] {resposta.status_code}: "
+                f"[Resend] Erro HTTP {resposta.status_code}: "
                 f"{resposta.text}"
             )
             raise FalhaNoEnvioDeEmail()
+
+        print(f"[Resend] E-mail aceito pela API: {resposta.text}")
 
 
 class EnviadorNoConsole(EnviadorDeEmail):
